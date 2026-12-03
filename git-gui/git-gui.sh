@@ -95,6 +95,27 @@ if {[package vcompare $::tcl_version 9.0] >= 0} {
 
 ######################################################################
 ##
+## Handle copy/paste hotkeys on non-Latin keyboard layouts
+
+if {[llength [info commands event]]} {
+	event add <<Copy>>  <Control-Key-Cyrillic_es>  <Control-Lock-Key-Cyrillic_ES>
+	event add <<Cut>>   <Control-Key-Cyrillic_che> <Control-Lock-Key-Cyrillic_CHE>
+	event add <<Paste>> <Control-Key-Cyrillic_em>  <Control-Lock-Key-Cyrillic_EM>
+}
+if {[is_Windows]} {
+	foreach cls {Entry TEntry Text TCombobox} {
+		bind $cls <Control-KeyPress> {
+			switch -- %k {
+				67 { event generate %W <<Copy>>  ; break }
+				86 { event generate %W <<Paste>> ; break }
+				88 { event generate %W <<Cut>>   ; break }
+			}
+		}
+	}
+}
+
+######################################################################
+##
 ## PATH lookup. Sanitize $PATH, assure exec/open use only that
 
 if {[is_Windows]} {
